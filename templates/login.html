@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card glass-panel" data-aos="zoom-in">
+        <h2 style="text-align: center; margin-bottom: 8px; font-size: 2rem;">Welcome Back</h2>
+        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 32px;">Sign in to access your legal
+            dashboard</p>
+
+        <form id="login-form" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-input" placeholder="name@company.com" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+            </div>
+
+            <div class="auth-options">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="remember-me">
+                    <span class="custom-checkbox"><i class="ph-bold ph-check"
+                            style="font-size: 12px; color: white;"></i></span>
+                    Remember me
+                </label>
+            </div>
+
+            <button type="submit" class="primary-button"
+                style="width: 100%; justify-content: center; margin-bottom: 24px;">
+                Sign In
+            </button>
+        </form>
+
+        <p style="text-align: center; margin-top: 32px; color: var(--text-secondary);">
+            Don't have an account? <a href="{{ url_for('signup') }}"
+                style="color: white; font-weight: 600; text-decoration: none;">Sign up</a>
+        </p>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="glass-button" style="font-size: 0.7rem; padding: 4px 8px; opacity: 0.5;"
+                onclick="clearData()">Debug: Clear All Data</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function handleLogin(event) {
+        event.preventDefault();
+
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const rememberMe = document.getElementById('remember-me').checked;
+
+        try {
+            // Mock Authentication Logic using LocalStorage
+            let users = [];
+            const usersStr = localStorage.getItem('lexi_users');
+            if (usersStr) {
+                users = JSON.parse(usersStr);
+            }
+
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user) {
+                // Login Success
+                const session = {
+                    email: user.email,
+                    name: user.name,
+                    loginTime: new Date().toISOString()
+                };
+
+                // Save session
+                localStorage.setItem('lexi_current_user', JSON.stringify(session));
+
+                if (rememberMe) {
+                    localStorage.setItem('lexi_remember_me', 'true');
+                } else {
+                    localStorage.removeItem('lexi_remember_me');
+                }
+
+                console.log("Login successful");
+                // Redirect
+                window.location.href = "{{ url_for('dashboard') }}";
+            } else {
+                alert('Invalid email or password. Please try again.');
+            }
+        } catch (e) {
+            console.error("Login error:", e);
+            alert("System Error: " + e.message);
+        }
+    }
+
+    function clearData() {
+        if (confirm("Clear all signed up users and session?")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+
+    // Auto-fill if remembered
+    window.addEventListener('load', () => {
+        const currentUser = localStorage.getItem('lexi_current_user');
+        const remember = localStorage.getItem('lexi_remember_me');
+        if (currentUser && remember === 'true') {
+            // Optional: Auto-redirect
+            // window.location.href = "{{ url_for('dashboard') }}";
+        }
+    });
+</script>
+{% endblock %}

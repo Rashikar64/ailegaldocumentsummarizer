@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="analysis-container"
+    style="display: grid; grid-template-columns: 250px 1fr 350px; gap: 24px; height: calc(100vh - 140px);">
+
+    <!-- Left: Navigation (Dynamic) -->
+    <aside class="glass-panel" style="border-radius: var(--radius-lg); padding: 20px; overflow-y: auto;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 20px; color: var(--text-secondary);">Document Sections</h3>
+        <ul style="list-style: none;">
+            {% if analysis and analysis.sections %}
+            {% for section in analysis.sections %}
+            <li style="margin-bottom: 12px;">
+                <a href="#" class="nav-link" style="display: block; padding: 8px 12px; color: var(--text-secondary);">
+                    {{ loop.index }}. {{ section.title }}
+                </a>
+            </li>
+            {% endfor %}
+            {% else %}
+            <li style="color: var(--text-secondary);">No sections detected.</li>
+            {% endif %}
+        </ul>
+    </aside>
+
+    <!-- Center: Content -->
+    <main class="glass-panel" style="border-radius: var(--radius-lg); padding: 32px; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h2 style="font-size: 1.5rem;">Executive Summary</h2>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 4px; border-radius: 50px; display: flex; align-items: center; gap: 8px;">
+
+                <!-- Language Toggle -->
+                <div
+                    style="display: flex; align-items: center; background: rgba(255,255,255,0.05); border-radius: 20px; padding: 2px; margin-right: 4px;">
+                    <button class="glass-button active-lang" id="lang-en" onclick="setLanguage('en')"
+                        style="padding: 6px 12px; border: none; border-radius: 18px; font-size: 0.8rem; background: var(--primary-gradient);">EN</button>
+                    <button class="glass-button" id="lang-ta" onclick="setLanguage('ta')"
+                        style="padding: 6px 12px; border: none; border-radius: 18px; font-size: 0.8rem; background: transparent;">தமிழ்</button>
+                </div>
+
+                <button class="glass-button" id="tts-btn"
+                    style="padding: 8px; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05);"
+                    title="Read Summary">
+                    <i class="ph-bold ph-speaker-high"></i>
+                </button>
+                <div style="height: 20px; width: 1px; background: rgba(255,255,255,0.1); margin: 0 4px;"></div>
+                <button class="glass-button"
+                    style="padding: 8px 16px; background: var(--primary-gradient); border: none; border-radius: 20px;">Summary</button>
+                <button class="glass-button"
+                    style="padding: 8px 16px; border: none; background: transparent;">Original</button>
+            </div>
+        </div>
+
+        <div class="content-block" id="summary-content">
+            {% if analysis %}
+            <h4 style="color: var(--text-secondary); margin-bottom: 12px;">Overview ({{ analysis.document_type }})</h4>
+
+            <div id="summary-text-en" style="display: block;">
+                <p style="margin-bottom: 24px; font-size: 1.05rem;">
+                    {{ analysis.executive_summary }}
+                </p>
+            </div>
+            <div id="summary-text-ta" style="display: none;">
+                <p style="margin-bottom: 24px; font-size: 1.05rem; line-height: 1.8;">
+                    {{ analysis.executive_summary_tamil | default('Translation pending...') }}
+                </p>
+            </div>
+
+            <h4 style="color: var(--text-secondary); margin-bottom: 12px;">Key Obligations</h4>
+            <ul style="margin-bottom: 24px; padding-left: 20px;">
+                {% for obligation in analysis.key_obligations %}
+                <li style="margin-bottom: 8px;">{{ obligation }}</li>
+                {% endfor %}
+            </ul>
+
+            <h4 style="color: var(--text-secondary); margin-bottom: 12px;">Critical Dates</h4>
+            <div style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
+                {% for date_item in analysis.key_dates %}
+                <div
+                    style="background: rgba(99, 102, 241, 0.1); padding: 12px; border-radius: 8px; border: 1px solid rgba(99, 102, 241, 0.2);">
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">{{ date_item.label }}</div>
+                    <div style="font-weight: 600;">{{ date_item.date }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-glass); margin: 32px 0;">
+
+            <h4 style="color: var(--text-secondary); margin-bottom: 12px;">Section Summaries</h4>
+            {% for section in analysis.sections %}
+            <div style="margin-bottom: 20px;">
+                <h5 style="margin-bottom: 8px; color: var(--accent-glow);">{{ section.title }}</h5>
+                <p style="font-size: 0.95rem; color: var(--text-secondary);">{{ section.summary }}</p>
+            </div>
+            {% endfor %}
+
+            {% else %}
+            <p>No analysis available.</p>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- Right: Assistant & Risks -->
+    <aside style="display: flex; flex-direction: column; gap: 24px; overflow-y: auto;">
+        <!-- Risk Alert Card -->
+        <div class="glass-panel"
+            style="border-radius: var(--radius-lg); padding: 20px; border-left: 4px solid #ef4444;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                <i class="ph-fill ph-warning" style="color: #ef4444; font-size: 1.2rem;"></i>
+                <h3 style="font-size: 1.1rem;">Risk Analysis</h3>
+            </div>
+            {% if analysis and analysis.risk_analysis %}
+            {% for risk in analysis.risk_analysis %}
+            <div style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <div
+                    style="font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: {% if risk.severity == 'High' %}#ef4444{% elif risk.severity == 'Medium' %}#f59e0b{% else %}#10b981{% endif %};">
+                    {{ risk.severity | upper }} RISK
+                </div>
+                <p style="font-size: 0.9rem; margin-bottom: 4px;"><strong>{{ risk.clause }}:</strong> {{
+                    risk.description }}</p>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">No significant risks detected.</p>
+            {% endif %}
+        </div>
+
+        <!-- AI Chatbot -->
+        <div class="chat-container glass-panel"
+            style="flex: 1; border-radius: var(--radius-lg); display: flex; flex-direction: column; height: 400px; min-height: 400px;">
+            <div
+                style="padding: 16px; border-bottom: 1px solid var(--border-glass); background: rgba(255,255,255,0.02);">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="width: 8px; height: 8px; background: #10b981; border-radius: 50%;"></div>
+                    <span style="font-weight: 600;">Lexi AI Assistant</span>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages"
+                style="flex: 1; padding: 16px; overflow-y: auto; font-size: 0.9rem;">
+                <div class="message ai">
+                    Hello! I've analyzed your document. Ask me anything about the terms, obligations, or risks.
+                </div>
+            </div>
+
+            <div class="input-area" style="padding: 12px; background: transparent;">
+                <input type="text" id="chat-input" class="chat-input" placeholder="Ask a question..."
+                    style="width: 100%;">
+                <button class="glass-button" id="send-btn"
+                    style="padding: 10px; border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;">
+                    <i class="ph-bold ph-paper-plane-right"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<script>
+    // Pass session ID from server template
+    const SESSION_ID = "{{ session_id }}";
+    const FILENAME = "{{ filename }}"; // Ensure filename is passed in render_template
+
+    // Save to Local History
+    document.addEventListener('DOMContentLoaded', () => {
+        if (!SESSION_ID) return;
+
+        try {
+            const historyStr = localStorage.getItem('lexi_history');
+            const historyList = historyStr ? JSON.parse(historyStr) : [];
+
+            // Check if already exists
+            if (!historyList.some(item => item.session_id === SESSION_ID)) {
+                const newItem = {
+                    session_id: SESSION_ID,
+                    filename: FILENAME || "Unknown Document",
+                    date: new Date().toISOString(),
+                    url: window.location.href
+                };
+                historyList.unshift(newItem); // Add to top
+                localStorage.setItem('lexi_history', JSON.stringify(historyList));
+                console.log("Saved to history:", newItem);
+            }
+        } catch (e) {
+            console.error("Error saving history:", e);
+        }
+    });
+
+    // Chat Logic
+    const chatInput = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+    const messagesContainer = document.getElementById('chat-messages');
+
+    function addMessage(text, type) {
+        const div = document.createElement('div');
+        div.className = `message ${type}`;
+        div.textContent = text;
+        messagesContainer.appendChild(div);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    async function sendMessage() {
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        addMessage(text, 'user');
+        chatInput.value = '';
+
+        try {
+            const response = await fetch('/chat_api', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text, session_id: SESSION_ID })
+            });
+            const data = await response.json();
+            addMessage(data.response, 'ai');
+        } catch (e) {
+            console.error(e);
+            addMessage("Error connecting to AI.", 'ai');
+        }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+    // TTS Logic
+    const ttsBtn = document.getElementById('tts-btn');
+    let isSpeaking = false;
+    let synth = window.speechSynthesis;
+    let utterance = null;
+    let currentLang = 'en';
+    let voices = [];
+
+    // Load voices (handles async loading in Chrome)
+    function loadVoices() {
+        voices = synth.getVoices();
+    }
+
+    // Some browsers load voices asynchronously
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    loadVoices(); // Initial attempt
+
+    ttsBtn.addEventListener('click', () => {
+        // Always cancel first to reset state and clear queue
+        synth.cancel();
+
+        if (isSpeaking) {
+            isSpeaking = false;
+            ttsBtn.innerHTML = '<i class="ph-bold ph-speaker-high"></i>';
+            ttsBtn.style.background = 'rgba(255,255,255,0.05)';
+            ttsBtn.style.color = 'inherit';
+            return;
+        }
+
+        // Prepare new speech
+        let textToSpeak = "";
+        let targetLang = 'en';
+
+        if (currentLang === 'ta') {
+            const taElement = document.getElementById('summary-text-ta');
+            if (taElement) textToSpeak = taElement.innerText.replace(/\s+/g, ' ').trim();
+            targetLang = 'ta';
+        } else {
+            const enElement = document.getElementById('summary-text-en');
+            if (enElement) textToSpeak = enElement.innerText.replace(/\s+/g, ' ').trim();
+            targetLang = 'en';
+        }
+
+        if (!textToSpeak) return;
+
+        // Use window property to avoid Garbage Collection interruption issues
+        window.utterance = new SpeechSynthesisUtterance(textToSpeak);
+
+        // Voice Selection Logic
+        if (voices.length === 0) loadVoices();
+
+        let selectedVoice = null;
+        if (targetLang === 'ta') {
+            // Robust search for Tamil
+            selectedVoice = voices.find(voice =>
+                voice.lang.includes('ta-') ||
+                voice.lang.includes('ta_') ||
+                voice.name.toLowerCase().includes('tamil')
+            );
+        }
+
+        if (selectedVoice) {
+            window.utterance.voice = selectedVoice;
+        }
+        window.utterance.lang = targetLang === 'ta' ? 'ta-IN' : 'en-US';
+
+        console.log(`TTS Attempt: Lang=${targetLang}, Voice=${selectedVoice ? selectedVoice.name : 'System Default'}`);
+
+        window.utterance.onend = () => {
+            isSpeaking = false;
+            ttsBtn.innerHTML = '<i class="ph-bold ph-speaker-high"></i>';
+            ttsBtn.style.background = 'rgba(255,255,255,0.05)';
+            ttsBtn.style.color = 'inherit';
+        };
+
+        window.utterance.onerror = (e) => {
+            console.error("TTS Error:", e);
+            isSpeaking = false;
+            ttsBtn.innerHTML = '<i class="ph-bold ph-speaker-high"></i>';
+            ttsBtn.style.background = 'rgba(255,255,255,0.05)';
+            ttsBtn.style.color = 'inherit';
+        };
+
+        // Small timeout to allow cancel to process
+        setTimeout(() => {
+            synth.speak(window.utterance);
+            isSpeaking = true;
+            ttsBtn.innerHTML = '<i class="ph-bold ph-stop-circle"></i>';
+            ttsBtn.style.background = 'rgba(239, 68, 68, 0.2)';
+            ttsBtn.style.color = '#ef4444';
+        }, 50);
+    });
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        const enText = document.getElementById('summary-text-en');
+        const taText = document.getElementById('summary-text-ta');
+        const enBtn = document.getElementById('lang-en');
+        const taBtn = document.getElementById('lang-ta');
+
+        if (lang === 'en') {
+            enText.style.display = 'block';
+            taText.style.display = 'none';
+            enBtn.style.background = 'var(--primary-gradient)';
+            taBtn.style.background = 'transparent';
+        } else {
+            enText.style.display = 'none';
+            taText.style.display = 'block';
+            taBtn.style.background = 'var(--primary-gradient)';
+            enBtn.style.background = 'transparent';
+        }
+
+        // Stop TTS if switching languages
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+            isSpeaking = false;
+            if (ttsBtn) {
+                ttsBtn.innerHTML = '<i class="ph-bold ph-speaker-high"></i>';
+                ttsBtn.style.background = 'rgba(255,255,255,0.05)';
+                ttsBtn.style.color = 'inherit';
+            }
+        }
+    }
+</script>
+{% endblock %}

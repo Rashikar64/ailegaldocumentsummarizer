@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script>
+    // Auth Check
+    const currentUser = localStorage.getItem('lexi_current_user');
+    if (!currentUser) {
+        window.location.href = "{{ url_for('login') }}";
+    }
+</script>
+<div class="dashboard-grid">
+    <!-- Sidebar -->
+    <aside class="sidebar glass-panel" data-aos="fade-right">
+        <div class="menu-item active" onclick="switchTab('upload', this)" id="menu-upload">
+            <i class="ph-bold ph-upload-simple"></i>
+            <span>Upload Document</span>
+        </div>
+        <div class="menu-item" onclick="switchTab('documents', this)" id="menu-documents">
+            <i class="ph-bold ph-files"></i>
+            <span>My Documents</span>
+        </div>
+        <div class="menu-item" onclick="switchTab('history', this)" id="menu-history">
+            <i class="ph-bold ph-clock-counter-clockwise"></i>
+            <span>Recent History</span>
+        </div>
+
+        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border-glass);">
+            <div class="menu-item" style="color: var(--danger);" onclick="logout()">
+                <i class="ph-bold ph-sign-out"></i>
+                <span>Sign Out</span>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        function logout() {
+            localStorage.removeItem('lexi_current_user');
+            // Check if remember me was used, if we want to clear that too or not. 
+            // Usually explicit logout clears "remember me"
+            localStorage.removeItem('lexi_remember_me');
+            window.location.href = "{{ url_for('index') }}";
+        }
+    </script>
+
+    <!-- Main Content -->
+    <main class="main-content" data-aos="fade-in">
+
+        <!-- View: Upload (Default) -->
+        <div id="view-upload" class="dashboard-view">
+            <h2 style="font-size: 2rem; margin-bottom: 24px;">Analyze New Document</h2>
+
+            <!-- Upload Area -->
+            <div class="glass-panel" style="padding: 40px; border-radius: var(--radius-xl);">
+                <div class="upload-area" id="drop-zone">
+                    <div
+                        style="width: 80px; height: 80px; background: rgba(99, 102, 241, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+                        <i class="ph-bold ph-cloud-arrow-up" style="font-size: 2.5rem; color: var(--accent-glow);"></i>
+                    </div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 12px;">Drag & Drop your file here</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 24px;">Supports PDF, DOCX, and TXT files</p>
+                    <input type="file" id="file-input" style="display: none;" accept=".pdf,.doc,.docx,.txt">
+                    <button class="primary-button" onclick="document.getElementById('file-input').click()">
+                        Browse Files
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: My Documents -->
+        <div id="view-documents" class="dashboard-view" style="display: none;">
+            <h2 style="font-size: 2rem; margin-bottom: 24px;">My Documents</h2>
+            <div class="glass-panel" style="padding: 24px; border-radius: var(--radius-xl);">
+                <p style="color: var(--text-secondary);">Your saved documents from this session.</p>
+                <div id="documents-list" style="margin-top: 20px;">
+                    <!-- Populated by JS -->
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <i class="ph-bold ph-folder-open" style="font-size: 2rem; margin-bottom: 12px;"></i>
+                        <p>No documents found.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: History -->
+        <div id="view-history" class="dashboard-view" style="display: none;">
+            <h2 style="font-size: 2rem; margin-bottom: 24px;">Analysis History</h2>
+            <div class="glass-panel" style="border-radius: var(--radius-lg); overflow: hidden;">
+                <!-- Reusing the mock table structure but dynamic in future -->
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-glass);">
+                        <tr>
+                            <th style="padding: 16px 24px; font-weight: 500; color: var(--text-secondary);">Document
+                                Name</th>
+                            <th style="padding: 16px 24px; font-weight: 500; color: var(--text-secondary);">Status</th>
+                            <th style="padding: 16px 24px; font-weight: 500; color: var(--text-secondary);">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body">
+                        <!-- Populated by JS -->
+                        <tr>
+                            <td colspan="3" style="padding: 24px; text-align: center; color: var(--text-secondary);">No
+                                history yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+    </main>
+</div>
+
+<script>
+    function switchTab(viewName, element) {
+        // Update menu active state
+        document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+        if (element) element.classList.add('active');
+
+        // Hide all views
+        document.querySelectorAll('.dashboard-view').forEach(view => view.style.display = 'none');
+
+        // Show selected view
+        const viewId = `view-${viewName}`;
+        document.getElementById(viewId).style.display = 'block';
+
+        // Load data if needed
+        if (viewName === 'documents' || viewName === 'history') {
+            loadHistory();
+        }
+    }
+
+    function loadHistory() {
+        const historyStr = localStorage.getItem('lexi_history');
+        const historyList = historyStr ? JSON.parse(historyStr) : [];
+
+        // Populate Documents List
+        const docContainer = document.getElementById('documents-list');
+        if (historyList.length > 0) {
+            docContainer.innerHTML = historyList.map(item => `
+                <div style="background: rgba(255,255,255,0.05); padding: 16px; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="ph-fill ph-file-text" style="color: #8b5cf6; font-size: 1.5rem;"></i>
+                        <div>
+                            <div style="font-weight: 500;">${item.filename}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-secondary);">${new Date(item.date).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                    <a href="${item.url}" class="glass-button" style="padding: 6px 16px; font-size: 0.9rem;">View</a>
+                </div>
+            `).join('');
+        } else {
+            docContainer.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                    <i class="ph-bold ph-folder-open" style="font-size: 2rem; margin-bottom: 12px;"></i>
+                    <p>No documents found.</p>
+                </div>
+             `;
+        }
+
+        // Populate Table
+        const tableBody = document.getElementById('history-table-body');
+        if (historyList.length > 0) {
+            tableBody.innerHTML = historyList.map(item => `
+                <tr style="border-bottom: 1px solid var(--border-glass);">
+                    <td style="padding: 16px 24px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <i class="ph-fill ph-file-text" style="color: #3b82f6; font-size: 1.2rem;"></i>
+                            ${item.filename}
+                        </div>
+                    </td>
+                    <td style="padding: 16px 24px;"><span style="background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem;">Analyzed</span></td>
+                     <td style="padding: 16px 24px;">
+                        <a href="${item.url}" class="glass-button" style="padding: 6px 16px; font-size: 0.9rem;">View</a>
+                    </td>
+                </tr>
+            `).join('');
+        } else {
+            tableBody.innerHTML = `<tr><td colspan="3" style="padding: 24px; text-align: center; color: var(--text-secondary);">No history yet.</td></tr>`;
+        }
+    }
+
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = 'var(--accent-glow)';
+        dropZone.style.background = 'rgba(99, 102, 241, 0.05)';
+    });
+
+    dropZone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = 'var(--border-glass)';
+        dropZone.style.background = 'transparent';
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = 'var(--border-glass)';
+        dropZone.style.background = 'transparent';
+        const files = e.dataTransfer.files;
+        handleFiles(files);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+    });
+
+    function handleFiles(files) {
+        if (files.length > 0) {
+            const file = files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // Show loading state
+            dropZone.innerHTML = `
+                <div style="padding: 40px;">
+                    <i class="ph-bold ph-spinner-gap" style="font-size: 3rem; color: var(--accent-glow); animation: spin 1s linear infinite;"></i>
+                    <h3 style="margin-top: 20px;">Analyzing Document...</h3>
+                    <p style="color: var(--text-secondary);">This may take a few seconds.</p>
+                </div>
+            `;
+
+            // Add spin animation
+            const style = document.createElement('style');
+            style.innerHTML = `@keyframes spin { 100% { transform: rotate(360deg); } }`;
+            document.head.appendChild(style);
+
+            fetch("{{ url_for('upload_file') }}", {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.redirect) {
+                        window.location.href = data.redirect;
+                    } else {
+                        alert('Error: ' + (data.error || 'Upload failed'));
+                        location.reload(); // Reset UI
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred during upload.');
+                    location.reload();
+                });
+        }
+    }
+</script>
+{% endblock %}

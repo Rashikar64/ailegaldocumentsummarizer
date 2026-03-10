@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card glass-panel" data-aos="fade-up">
+        <h2 style="text-align: center; margin-bottom: 8px; font-size: 2rem;">Create Account</h2>
+        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 32px;">Join LexiMind for smarter
+            legal workflows</p>
+
+        <form id="signup-form" onsubmit="handleSignup(event)">
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="name" class="form-input" placeholder="John Doe" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-input" placeholder="name@company.com" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="password" class="form-input" placeholder="Create a strong password" required>
+                <div style="margin-top: 8px; font-size: 0.8rem; color: var(--text-secondary);">
+                    Must be at least 4 characters
+                </div>
+            </div>
+
+            <button type="submit" class="primary-button"
+                style="width: 100%; justify-content: center; margin-bottom: 24px;">
+                Create Account
+            </button>
+        </form>
+
+        <p style="text-align: center; color: var(--text-secondary);">
+            Already have an account? <a href="{{ url_for('login') }}"
+                style="color: white; font-weight: 600; text-decoration: none;">Sign in</a>
+        </p>
+    </div>
+</div>
+
+<script>
+    function handleSignup(event) {
+        event.preventDefault();
+        console.log("Signup form submitted");
+
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        // Validation
+        if (password.length < 4) {
+            alert("Password must be at least 4 characters long.");
+            return;
+        }
+
+        try {
+            // Check for existing user
+            let users = [];
+            const usersStr = localStorage.getItem('lexi_users');
+            if (usersStr) {
+                users = JSON.parse(usersStr);
+            }
+
+            if (users.some(u => u.email === email)) {
+                alert("Account with this email already exists. Please sign in.");
+                window.location.href = "{{ url_for('login') }}";
+                return;
+            }
+
+            // Create new user
+            const newUser = { name, email, password };
+            users.push(newUser);
+            localStorage.setItem('lexi_users', JSON.stringify(users));
+            console.log("User created:", newUser);
+
+            alert("Account created successfully! Redirecting to login...");
+            window.location.href = "{{ url_for('login') }}";
+
+        } catch (e) {
+            console.error("Signup error:", e);
+            alert("System Error: Could not save user data. " + e.message);
+        }
+    }
+</script>
+{% endblock %}

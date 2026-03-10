@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero"
+    style="display: flex; align-items: center; justify-content: space-between; padding: 60px 0; min-height: 80vh;">
+    <div class="hero-content" style="max-width: 600px;" data-aos="fade-up">
+        <div class="badge"
+            style="background: rgba(99, 102, 241, 0.1); color: #818cf8; padding: 8px 16px; border-radius: 20px; display: inline-block; margin-bottom: 24px; font-size: 0.9rem; border: 1px solid rgba(99, 102, 241, 0.2);">
+            <i class="ph-bold ph-sparkle"></i> Powered by Gemini AI
+        </div>
+        <h1
+            style="font-size: 4rem; line-height: 1.1; margin-bottom: 24px; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Legal Clarity,<br>Instantly Delivered.
+        </h1>
+        <p style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 40px; max-width: 90%;">
+            Stop drowning in complex contracts. Upload any legal document and get plain-English summaries, risk
+            analysis, and answers in seconds.
+        </p>
+        <div class="cta-group" style="display: flex; gap: 16px;">
+            <a href="{{ url_for('login') }}" class="primary-button">
+                Start Analyzing <i class="ph-bold ph-arrow-right"></i>
+            </a>
+            <button class="glass-button">Watch Demo</button>
+        </div>
+
+        <div class="stats"
+            style="margin-top: 60px; display: flex; gap: 40px; border-top: 1px solid var(--border-glass); padding-top: 32px;">
+            <div>
+                <h3 style="font-size: 2rem; color: white;">10x</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Faster Review</p>
+            </div>
+            <div>
+                <h3 style="font-size: 2rem; color: white;">99%</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Accuracy</p>
+            </div>
+            <div>
+                <h3 style="font-size: 2rem; color: white;">24/7</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">AI Assistance</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-image animate-float" style="position: relative; max-width: 600px;" data-aos="fade-left">
+        <!-- Main Image Card -->
+        <div class="glass-panel" style="padding: 10px; border-radius: var(--radius-xl); transform: rotate(-2deg);">
+            <img src="{{ url_for('static', filename='images/hero.png') }}" alt="AI Interface"
+                style="width: 100%; border-radius: var(--radius-lg); display: block;">
+        </div>
+
+        <!-- Floating Elements -->
+        <div class="glass-panel"
+            style="position: absolute; bottom: -20px; left: -20px; padding: 20px; border-radius: var(--radius-lg); display: flex; align-items: center; gap: 12px; animation: float 5s infinite ease-in-out reverse;">
+            <div style="background: var(--success); width: 12px; height: 12px; border-radius: 50%;"></div>
+            <div>
+                <div style="font-size: 0.9rem; font-weight: 600;">Risk Analysis</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Safe to Sign</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Grid -->
+<section id="features" style="padding: 100px 0;">
+    <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 60px;" data-aos="fade-up">Why choose LexiMind?</h2>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+        <div class="glass-panel" style="padding: 32px; border-radius: var(--radius-xl);" data-aos="fade-up"
+            data-aos-delay="100">
+            <div
+                style="width: 50px; height: 50px; background: rgba(99, 102, 241, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+                <i class="ph-bold ph-file-text" style="font-size: 1.5rem; color: var(--accent-glow);"></i>
+            </div>
+            <h3 style="font-size: 1.5rem; margin-bottom: 12px;">Smart Summaries</h3>
+            <p style="color: var(--text-secondary);">Instantly condense 50-page contracts into digestible key points and
+                obligations.</p>
+        </div>
+
+        <div class="glass-panel" style="padding: 32px; border-radius: var(--radius-xl);" data-aos="fade-up"
+            data-aos-delay="200">
+            <div
+                style="width: 50px; height: 50px; background: rgba(239, 68, 68, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+                <i class="ph-bold ph-shield-warning" style="font-size: 1.5rem; color: #ef4444;"></i>
+            </div>
+            <h3 style="font-size: 1.5rem; margin-bottom: 12px;">Risk Detection</h3>
+            <p style="color: var(--text-secondary);">Automatically highlight dangerous clauses, hidden fees, and unfair
+                terms before you sign.</p>
+        </div>
+
+        <div class="glass-panel" style="padding: 32px; border-radius: var(--radius-xl);" data-aos="fade-up"
+            data-aos-delay="300">
+            <div
+                style="width: 50px; height: 50px; background: rgba(16, 185, 129, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+                <i class="ph-bold ph-chat-circle-text" style="font-size: 1.5rem; color: #10b981;"></i>
+            </div>
+            <h3 style="font-size: 1.5rem; margin-bottom: 12px;">Legal Chatbot</h3>
+            <p style="color: var(--text-secondary);">Ask questions like "Can I terminate this early?" and get answers
+                based on the document text.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

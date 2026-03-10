@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LexiMind AI | Legal Intelligence Refined</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <!-- Phosphor Icons for modern SVG icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-glow"></div>
+
+    <div class="container">
+        <nav class="navbar fade-in">
+            <div class="logo">
+                <i class="ph-bold ph-gavel" style="margin-right: 8px;"></i> LexiMind AI
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('dashboard') }}" class="nav-link" id="nav-dashboard"
+                    style="display: none;">Dashboard</a>
+            </div>
+            <div id="auth-buttons">
+                <a href="{{ url_for('login') }}" class="glass-button" id="btn-login">Get Started</a>
+            </div>
+        </nav>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const navUser = localStorage.getItem('lexi_current_user');
+                const navDashboard = document.getElementById('nav-dashboard');
+                const authButtons = document.getElementById('auth-buttons');
+
+                if (navUser) {
+                    const userObj = JSON.parse(navUser);
+                    navDashboard.style.display = 'block';
+                    authButtons.innerHTML = `
+                        <span style="margin-right: 16px; color: var(--text-secondary);">Hi, ${userObj.name}</span>
+                        <a href="#" onclick="logout()" class="glass-button" style="border-color: var(--danger); color: var(--danger);">Sign Out</a>
+                    `;
+                }
+            });
+
+            function logout() {
+                localStorage.removeItem('lexi_current_user');
+                localStorage.removeItem('lexi_remember_me');
+                window.location.href = "{{ url_for('login') }}";
+            }
+        </script>
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+    </script>
+</body>
+
+</html>
